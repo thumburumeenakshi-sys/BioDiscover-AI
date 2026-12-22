@@ -13,3 +13,4 @@ build/
 *.csv
 *.xlsx
 *.parquet
+backend/storage/

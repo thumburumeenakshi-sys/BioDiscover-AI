@@ -154,13 +154,13 @@ function App() {
             <section className="hero">
               <div className="hero-content">
                 <div className="eyebrow">
-                  INTELLIGENT BIOMEDICAL DISCOVERY
+                  INTELLIGENT BIODIVERSITY DISCOVERY
                 </div>
 
                 <h1>Discover. Train.<br /><span>Evolve.</span></h1>
 
                 <p>
-                  Accelerate biomedical research with adaptive
+                  Accelerate biodiversity research with adaptive
                   intelligence and end-to-end AI experimentation.
                 </p>
 
@@ -258,7 +258,7 @@ function App() {
             </section>
 
             <footer>
-              BioDiscover AI · Biomedical Research Platform
+              BioDiscover AI · Biodiversity Research Platform
             </footer>
           </motion.div>
         ) : (
