@@ -1,0 +1,409 @@
+
+.ds-page {
+  --ds-accent: #2dd4bf;
+  --ds-muted: #94a3b8;
+  --ds-panel: #101c2c;
+  --ds-border: rgba(148, 163, 184, 0.15);
+
+  width: 100%;
+  min-width: 0;
+  color: #f1f5f9;
+  animation: ds-enter 0.5s ease;
+}
+
+.ds-page * {
+  box-sizing: border-box;
+}
+
+.ds-page h1,
+.ds-page h2,
+.ds-page h3,
+.ds-page p {
+  margin: 0;
+}
+
+.ds-header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 28px;
+}
+
+.ds-heading-icon {
+  padding: 18px;
+  background: rgba(45, 212, 191, 0.1);
+  border: 1px solid rgba(45, 212, 191, 0.25);
+  border-radius: 18px;
+  color: var(--ds-accent);
+}
+
+.ds-eyebrow {
+  color: var(--ds-accent);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.ds-header h1 {
+  font-size: 32px;
+  margin: 6px 0;
+  letter-spacing: -1px;
+}
+
+.ds-page p {
+  color: var(--ds-muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.ds-modalities,
+.ds-tools {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ds-modality,
+.ds-tool {
+  padding: 22px;
+  border: 1px solid var(--ds-border);
+  border-radius: 16px;
+  background: linear-gradient(
+    145deg, #142235, #0d1726
+  );
+  transition: transform 0.25s, border-color 0.25s;
+  min-width: 0;
+}
+
+.ds-modality:hover,
+.ds-tool:hover {
+  transform: translateY(-3px);
+  border-color: rgba(45, 212, 191, 0.45);
+}
+
+.ds-modality > svg,
+.ds-tool > svg {
+  color: var(--ds-accent);
+  margin-bottom: 14px;
+}
+
+.ds-modality h3,
+.ds-tool h3 {
+  font-size: 16px;
+  margin-bottom: 7px;
+}
+
+.ds-upload {
+  margin: 24px 0;
+  padding: 42px 20px;
+  border: 2px dashed rgba(45, 212, 191, 0.3);
+  border-radius: 20px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(20, 184, 166, 0.08),
+    transparent 75%
+  );
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 13px;
+  text-align: center;
+  transition: 0.25s ease;
+}
+
+.ds-upload:hover,
+.ds-dragging {
+  border-color: var(--ds-accent);
+  background-color: rgba(45, 212, 191, 0.05);
+}
+
+.ds-upload > svg {
+  color: var(--ds-accent);
+}
+
+.ds-upload h2 {
+  font-size: 21px;
+}
+
+.ds-upload small {
+  color: #64748b;
+  font-size: 11px;
+}
+
+.ds-primary,
+.ds-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+  text-decoration: none;
+}
+
+.ds-primary {
+  border: none;
+  background: linear-gradient(
+    135deg, #2dd4bf, #0d9488
+  );
+  color: #042f2e;
+  box-shadow: 0 6px 24px rgba(20, 184, 166, 0.18);
+}
+
+.ds-secondary {
+  color: #5eead4;
+  background: rgba(45, 212, 191, 0.07);
+  border: 1px solid rgba(45, 212, 191, 0.25);
+}
+
+.ds-primary:hover:not(:disabled),
+.ds-secondary:hover:not(:disabled) {
+  filter: brightness(1.15);
+  transform: translateY(-2px);
+}
+
+.ds-page button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.ds-panel {
+  padding: 24px;
+  margin: 22px 0;
+  border: 1px solid var(--ds-border);
+  border-radius: 18px;
+  background: var(--ds-panel);
+}
+
+.ds-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.ds-panel-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 19px;
+}
+
+.ds-panel-heading h2 svg {
+  color: var(--ds-accent);
+}
+
+.ds-icon-button {
+  padding: 8px;
+  border: 1px solid var(--ds-border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ds-muted);
+  cursor: pointer;
+}
+
+.ds-success,
+.ds-error,
+.ds-warning {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 9px;
+  font-size: 13px;
+  margin: 12px 0;
+}
+
+.ds-success {
+  background: rgba(34, 197, 94, 0.08);
+  color: #86efac;
+}
+
+.ds-error {
+  background: rgba(239, 68, 68, 0.1);
+  color: #fca5a5;
+}
+
+.ds-warning {
+  background: rgba(245, 158, 11, 0.1);
+  color: #fcd34d;
+}
+
+.ds-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  margin: 18px 0;
+  border-radius: 14px;
+  background: #080f1a;
+  color: var(--ds-accent);
+}
+
+.ds-preview img {
+  max-width: 100%;
+  max-height: 300px;
+  object-fit: contain;
+  border-radius: 10px;
+}
+
+.ds-preview audio {
+  width: 100%;
+}
+
+.ds-metrics {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit, minmax(135px, 1fr)
+  );
+  gap: 12px;
+}
+
+.ds-metric {
+  background: #0a1422;
+  border: 1px solid var(--ds-border);
+  padding: 16px;
+  border-radius: 12px;
+}
+
+.ds-metric span {
+  display: block;
+  color: var(--ds-muted);
+  font-size: 11px;
+  text-transform: capitalize;
+  margin-bottom: 8px;
+}
+
+.ds-metric strong {
+  color: var(--ds-accent);
+  font-size: 19px;
+  overflow-wrap: anywhere;
+}
+
+.ds-tool {
+  display: flex;
+  flex-direction: column;
+}
+
+.ds-tool p {
+  margin-bottom: 20px;
+  flex-grow: 1;
+}
+
+.ds-result {
+  margin-top: 15px;
+  padding: 12px;
+  border-radius: 9px;
+  background: rgba(34, 197, 94, 0.07);
+  color: #86efac;
+  font-size: 12px;
+}
+
+.ds-result span {
+  display: block;
+  margin-top: 6px;
+}
+
+.ds-result details {
+  margin-top: 10px;
+}
+
+.ds-result summary {
+  cursor: pointer;
+}
+
+.ds-result pre {
+  overflow: auto;
+  max-height: 220px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 11px;
+}
+
+.ds-spectrogram {
+  display: block;
+  width: 100%;
+  border-radius: 12px;
+  margin-bottom: 18px;
+}
+
+.ds-table-wrap {
+  overflow-x: auto;
+  margin-top: 20px;
+}
+
+.ds-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.ds-table th,
+.ds-table td {
+  padding: 12px;
+  border-bottom: 1px solid var(--ds-border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.ds-table th {
+  color: var(--ds-accent);
+  background: #0a1422;
+}
+
+.ds-spin {
+  animation: ds-rotate 1s linear infinite;
+}
+
+@keyframes ds-rotate {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes ds-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 900px) {
+  .ds-modalities,
+  .ds-tools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .ds-modalities,
+  .ds-tools {
+    grid-template-columns: 1fr;
+  }
+
+  .ds-header h1 {
+    font-size: 25px;
+  }
+
+  .ds-panel {
+    padding: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-page,
+  .ds-spin {
+    animation: none;
+  }
+
+  .ds-page * {
+    transition: none;
+  }
+}

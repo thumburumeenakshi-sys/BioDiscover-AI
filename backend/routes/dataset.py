@@ -7,6 +7,8 @@ from uuid import uuid4
 from services.dataset_service import analyze_dataset
 from services.optimization_service import optimize_dataset
 from services.augmentation_service import augment_dataset
+from services.spectrogram_service import generate_spectrogram
+from fastapi.responses import FileResponse
 
 router = APIRouter(
     prefix="/api/datasets",
@@ -233,3 +235,85 @@ async def augment_uploaded_dataset(dataset_id: str):
             status_code=422,
             detail="Dataset augmentation failed"
         )
+
+@router.post("/{dataset_id}/spectrogram")
+async def create_spectrogram(dataset_id: str):
+
+    if len(dataset_id) != 32 or any(
+        c not in "0123456789abcdef"
+        for c in dataset_id
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid dataset ID"
+        )
+
+    matches = list(
+        (STORAGE / "audio").glob(f"{dataset_id}.*")
+    )
+
+    if not matches:
+        raise HTTPException(
+            status_code=404,
+            detail="Audio dataset not found"
+        )
+
+    input_path = matches[0]
+
+    output_path = (
+        STORAGE / "spectrograms" /
+        f"{dataset_id}.png"
+    )
+
+    try:
+        result = await run_in_threadpool(
+            generate_spectrogram,
+            input_path,
+            output_path
+        )
+
+        return {
+            "success": True,
+            "dataset_id": dataset_id,
+            "result": result,
+            "spectrogram_url": (
+                f"/api/datasets/{dataset_id}/spectrogram"
+            )
+        }
+
+    except Exception:
+        output_path.unlink(missing_ok=True)
+
+        raise HTTPException(
+            status_code=422,
+            detail="Spectrogram generation failed"
+        )
+
+
+@router.get("/{dataset_id}/spectrogram")
+def view_spectrogram(dataset_id: str):
+
+    if len(dataset_id) != 32 or any(
+        c not in "0123456789abcdef"
+        for c in dataset_id
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid dataset ID"
+        )
+
+    file_path = (
+        STORAGE / "spectrograms" /
+        f"{dataset_id}.png"
+    )
+
+    if not file_path.is_file():
+        raise HTTPException(
+            status_code=404,
+            detail="Spectrogram not found"
+        )
+
+    return FileResponse(
+        file_path,
+        media_type="image/png"
+    )
