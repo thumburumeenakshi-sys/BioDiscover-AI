@@ -11,14 +11,22 @@ import axios from "axios";
 import "./App.css";
 import DatasetStudio from "./components/DatasetStudio";
 import SyntheticLab from "./components/SyntheticLab";
+import ModelTraining from "./components/ModelTraining";
+import GhostPopulation from "./components/GhostPopulation";
+import { Radar } from "lucide-react";
+import UnknownDiscovery from "./components/UnknownDiscovery";
+import { ScanSearch } from "lucide-react";
+
 const navigation = [
   { name: "Overview", icon: LayoutDashboard },
   { name: "Dataset Studio", icon: Database },
   { name: "Synthetic Lab", icon: FlaskConical },
   { name: "Model Training", icon: Brain },
+  { name: "Unknown Discovery", icon: ScanSearch },
   { name: "Model Evaluation", icon: BarChart3 },
   { name: "Custom Models", icon: Network },
   { name: "Adaptive Engine", icon: RefreshCw },
+  { name: "Ghost Population", icon: Radar },
 ];
 
 function DNAAnimation() {
@@ -266,6 +274,12 @@ function App() {
   <DatasetStudio />
 ) : activePage === "Synthetic Lab" ? (
   <SyntheticLab />
+) : activePage === "Model Training" ? (
+  <ModelTraining />
+) : activePage === "Ghost Population" ? (
+  <GhostPopulation />
+) : activePage === "Unknown Discovery" ? (
+  <UnknownDiscovery />
 ) : (
   <motion.section
     key={activePage}
