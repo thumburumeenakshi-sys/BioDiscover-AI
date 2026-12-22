@@ -1,0 +1,289 @@
+
+.sl-container {
+  color: #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  min-width: 0;
+}
+
+.sl-container * {
+  box-sizing: border-box;
+}
+
+.sl-header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 26px;
+  border: 1px solid #23404b;
+  border-radius: 18px;
+  background: linear-gradient(
+    120deg, #102d32, #0c1726 75%
+  );
+}
+
+.sl-header-icon {
+  padding: 18px;
+  background: #14b8a619;
+  color: #2dd4bf;
+  border-radius: 16px;
+}
+
+.sl-eyebrow {
+  color: #2dd4bf;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.sl-header h1 {
+  font-size: 30px;
+  margin: 8px 0;
+}
+
+.sl-container p {
+  color: #94a3b8;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.sl-types {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.sl-type {
+  text-align: left;
+  color: #e2e8f0;
+  background: #101d2c;
+  border: 1px solid #263747;
+  border-radius: 16px;
+  padding: 22px;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.sl-type svg {
+  color: #2dd4bf;
+}
+
+.sl-type h3 {
+  margin: 16px 0 6px;
+  font-size: 16px;
+}
+
+.sl-type:hover:not(:disabled) {
+  transform: translateY(-4px);
+  border-color: #2dd4bf;
+}
+
+.sl-type.selected {
+  background: linear-gradient(
+    145deg, #123735, #101d2c
+  );
+  border-color: #2dd4bf;
+  box-shadow: 0 0 24px #14b8a612;
+}
+
+.sl-main-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 20px;
+}
+
+.sl-panel {
+  min-width: 0;
+  background: #0e1b2a;
+  border: 1px solid #263747;
+  border-radius: 16px;
+  padding: 24px;
+}
+
+.sl-panel h2 {
+  margin: 0 0 22px;
+  font-size: 18px;
+}
+
+.sl-panel label {
+  display: block;
+  margin: 18px 0 8px;
+  color: #cbd5e1;
+  font-size: 13px;
+}
+
+.sl-panel input {
+  width: 100%;
+  background: #081420;
+  color: #e2e8f0;
+  border: 1px solid #304454;
+  border-radius: 9px;
+  padding: 13px;
+  font-size: 15px;
+  outline: none;
+}
+
+.sl-panel input:focus {
+  border-color: #2dd4bf;
+}
+
+.sl-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #14b8a60b;
+  border: 1px solid #14b8a630;
+  padding: 12px;
+  border-radius: 10px;
+  margin: 20px 0;
+  color: #2dd4bf;
+}
+
+.sl-info svg {
+  flex-shrink: 0;
+}
+
+.sl-info p {
+  margin: 0;
+}
+
+.sl-generate {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 15px;
+  background: linear-gradient(
+    100deg, #0d9488, #0f766e
+  );
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sl-generate:hover:not(:disabled) {
+  filter: brightness(1.15);
+}
+
+.sl-container button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.sl-stat {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  background: #081420;
+  border: 1px solid #1e3443;
+}
+
+.sl-stat svg {
+  color: #2dd4bf;
+  flex-shrink: 0;
+}
+
+.sl-stat span {
+  display: block;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.sl-stat strong {
+  display: block;
+  color: #e2e8f0;
+  font-size: 23px;
+  margin-top: 6px;
+}
+
+.sl-success,
+.sl-error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  margin-top: 16px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.sl-success {
+  color: #34d399;
+  background: #10b98115;
+}
+
+.sl-error {
+  color: #fca5a5;
+  background: #ef444415;
+}
+
+.sl-table-wrap {
+  overflow-x: auto;
+}
+
+.sl-results table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.sl-results th,
+.sl-results td {
+  text-align: left;
+  padding: 14px;
+  border-bottom: 1px solid #263747;
+}
+
+.sl-results th {
+  color: #94a3b8;
+  background: #081420;
+}
+
+.sl-tag {
+  color: #2dd4bf;
+  background: #14b8a619;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+}
+
+.sl-batch {
+  overflow-wrap: anywhere;
+}
+
+.sl-note {
+  color: #fbbf24 !important;
+}
+
+.sl-spin {
+  animation: sl-rotate 1s linear infinite;
+}
+
+@keyframes sl-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 850px) {
+  .sl-types,
+  .sl-main-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sl-header h1 {
+    font-size: 24px;
+  }
+
+  .sl-header {
+    padding: 18px;
+  }
+}

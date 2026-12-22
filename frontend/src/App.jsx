@@ -10,7 +10,7 @@ import { motion } from "framer-motion";
 import axios from "axios";
 import "./App.css";
 import DatasetStudio from "./components/DatasetStudio";
-
+import SyntheticLab from "./components/SyntheticLab";
 const navigation = [
   { name: "Overview", icon: LayoutDashboard },
   { name: "Dataset Studio", icon: Database },
@@ -262,8 +262,10 @@ function App() {
               BioDiscover AI · Biodiversity Research Platform
             </footer>
           </motion.div>
-       ) : activePage === "Dataset Studio" ? (
+     ) : activePage === "Dataset Studio" ? (
   <DatasetStudio />
+) : activePage === "Synthetic Lab" ? (
+  <SyntheticLab />
 ) : (
   <motion.section
     key={activePage}

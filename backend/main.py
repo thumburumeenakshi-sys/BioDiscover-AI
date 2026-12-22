@@ -3,6 +3,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from routes.dataset import router as dataset_router
+from routes.synthetic import router as synthetic_router
 
 app = FastAPI(
     title="BioDiscover AI",
@@ -41,3 +42,4 @@ def health_check():
         "status": "healthy",
         "service": "BioDiscover AI Backend"
     }
+app.include_router(synthetic_router)
