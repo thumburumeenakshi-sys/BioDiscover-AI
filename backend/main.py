@@ -8,6 +8,10 @@ from routes.prediction import router as prediction_router
 from routes.models import router as models_router
 from routes.discovery import router as discovery_router
 from routes import ghost
+from routes import fusion
+from routes import evaluation
+from routes import custom_models
+from routes import adaptive
 
 app = FastAPI(
     title="BioDiscover AI",
@@ -51,3 +55,7 @@ app.include_router(prediction_router)
 app.include_router(models_router)
 app.include_router(discovery_router)
 app.include_router(ghost.router)
+app.include_router(fusion.router)
+app.include_router(evaluation.router)
+app.include_router(custom_models.router)
+app.include_router(adaptive.router)
