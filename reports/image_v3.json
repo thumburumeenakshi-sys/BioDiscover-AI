@@ -1,0 +1,264 @@
+{
+  "success": true,
+  "model_version": "3.0",
+  "modality": "image",
+  "deployment_status": "experimental_candidate_not_promoted",
+  "dataset": {
+    "raw_images": 600,
+    "prior_or_near_duplicate_excluded": 70,
+    "exact_duplicates_removed": 1,
+    "unknown_group_overlap_excluded": 52,
+    "prior_files_missing_for_perceptual_check": 0,
+    "split_counts": {
+      "train": 313,
+      "validation": 67,
+      "test": 69,
+      "unknown_validation": 19,
+      "unknown_test": 9
+    },
+    "species_counts": {
+      "train": {
+        "Asian Koel": 68,
+        "House Crow": 62,
+        "Rose-ringed Parakeet": 62,
+        "Common Myna": 61,
+        "Indian Peafowl": 60
+      },
+      "validation": {
+        "House Crow": 17,
+        "Common Myna": 14,
+        "Rose-ringed Parakeet": 14,
+        "Asian Koel": 13,
+        "Indian Peafowl": 9
+      },
+      "test": {
+        "Indian Peafowl": 21,
+        "Common Myna": 15,
+        "Rose-ringed Parakeet": 14,
+        "House Crow": 10,
+        "Asian Koel": 9
+      },
+      "unknown_validation": {
+        "Red-vented Bulbul": 19
+      },
+      "unknown_test": {
+        "White-throated Kingfisher": 9
+      }
+    },
+    "unknown_validation_taxa": [
+      "Red-vented Bulbul"
+    ],
+    "unknown_test_taxa": [
+      "White-throated Kingfisher"
+    ]
+  },
+  "selected": {
+    "algorithm": "Logistic Regression C=0.1",
+    "representation": "frozen_plus_ssl",
+    "confidence_threshold": 0.9499999999999997,
+    "margin_threshold": 0.02,
+    "validation_constraints_satisfied": false,
+    "validation_metrics": {
+      "candidate_accuracy": 0.6417910447761194,
+      "macro_f1": 0.628051948051948,
+      "known_species_recognition_rate": 0.2537313432835821,
+      "wrong_known_species_acceptance_rate": 0.05970149253731343,
+      "known_review_rate": 0.6865671641791045,
+      "unknown_rejection_rate": 0.8947368421052632,
+      "unknown_review_rate": 0.8947368421052632,
+      "unknown_false_acceptance_rate": 0.10526315789473684,
+      "known_samples": 67,
+      "unknown_samples": 19
+    }
+  },
+  "validation_candidates": [
+    {
+      "algorithm": "Logistic Regression C=0.1",
+      "representation": "frozen",
+      "confidence_threshold": 0.9499999999999997,
+      "margin_threshold": 0.02,
+      "validation_constraints_satisfied": false,
+      "validation_metrics": {
+        "candidate_accuracy": 0.6417910447761194,
+        "macro_f1": 0.6275910364145659,
+        "known_species_recognition_rate": 0.22388059701492538,
+        "wrong_known_species_acceptance_rate": 0.04477611940298507,
+        "known_review_rate": 0.7313432835820896,
+        "unknown_rejection_rate": 0.9473684210526315,
+        "unknown_review_rate": 0.9473684210526315,
+        "unknown_false_acceptance_rate": 0.05263157894736842,
+        "known_samples": 67,
+        "unknown_samples": 19
+      }
+    },
+    {
+      "algorithm": "Logistic Regression C=1",
+      "representation": "frozen",
+      "confidence_threshold": 0.9999999999999998,
+      "margin_threshold": 0.02,
+      "validation_constraints_satisfied": false,
+      "validation_metrics": {
+        "candidate_accuracy": 0.6716417910447762,
+        "macro_f1": 0.667645508796404,
+        "known_species_recognition_rate": 0.0,
+        "wrong_known_species_acceptance_rate": 0.0,
+        "known_review_rate": 1.0,
+        "unknown_rejection_rate": 1.0,
+        "unknown_review_rate": 1.0,
+        "unknown_false_acceptance_rate": 0.0,
+        "known_samples": 67,
+        "unknown_samples": 19
+      }
+    },
+    {
+      "algorithm": "Random Forest",
+      "representation": "frozen",
+      "confidence_threshold": 0.6499999999999999,
+      "margin_threshold": 0.02,
+      "validation_constraints_satisfied": false,
+      "validation_metrics": {
+        "candidate_accuracy": 0.582089552238806,
+        "macro_f1": 0.5663448275862069,
+        "known_species_recognition_rate": 0.08955223880597014,
+        "wrong_known_species_acceptance_rate": 0.04477611940298507,
+        "known_review_rate": 0.8656716417910447,
+        "unknown_rejection_rate": 1.0,
+        "unknown_review_rate": 1.0,
+        "unknown_false_acceptance_rate": 0.0,
+        "known_samples": 67,
+        "unknown_samples": 19
+      }
+    },
+    {
+      "algorithm": "Logistic Regression C=0.1",
+      "representation": "frozen_plus_ssl",
+      "confidence_threshold": 0.9499999999999997,
+      "margin_threshold": 0.02,
+      "validation_constraints_satisfied": false,
+      "validation_metrics": {
+        "candidate_accuracy": 0.6417910447761194,
+        "macro_f1": 0.628051948051948,
+        "known_species_recognition_rate": 0.2537313432835821,
+        "wrong_known_species_acceptance_rate": 0.05970149253731343,
+        "known_review_rate": 0.6865671641791045,
+        "unknown_rejection_rate": 0.8947368421052632,
+        "unknown_review_rate": 0.8947368421052632,
+        "unknown_false_acceptance_rate": 0.10526315789473684,
+        "known_samples": 67,
+        "unknown_samples": 19
+      }
+    },
+    {
+      "algorithm": "Logistic Regression C=1",
+      "representation": "frozen_plus_ssl",
+      "confidence_threshold": 0.9999999999999998,
+      "margin_threshold": 0.02,
+      "validation_constraints_satisfied": false,
+      "validation_metrics": {
+        "candidate_accuracy": 0.6417910447761194,
+        "macro_f1": 0.6275238095238095,
+        "known_species_recognition_rate": 0.0,
+        "wrong_known_species_acceptance_rate": 0.0,
+        "known_review_rate": 1.0,
+        "unknown_rejection_rate": 1.0,
+        "unknown_review_rate": 1.0,
+        "unknown_false_acceptance_rate": 0.0,
+        "known_samples": 67,
+        "unknown_samples": 19
+      }
+    },
+    {
+      "algorithm": "Random Forest",
+      "representation": "frozen_plus_ssl",
+      "confidence_threshold": 0.5499999999999999,
+      "margin_threshold": 0.02,
+      "validation_constraints_satisfied": false,
+      "validation_metrics": {
+        "candidate_accuracy": 0.582089552238806,
+        "macro_f1": 0.5542310167310167,
+        "known_species_recognition_rate": 0.19402985074626866,
+        "wrong_known_species_acceptance_rate": 0.08955223880597014,
+        "known_review_rate": 0.7164179104477612,
+        "unknown_rejection_rate": 0.9473684210526315,
+        "unknown_review_rate": 0.9473684210526315,
+        "unknown_false_acceptance_rate": 0.05263157894736842,
+        "known_samples": 67,
+        "unknown_samples": 19
+      }
+    }
+  ],
+  "self_supervised_learning": {
+    "method": "Masked MobileNet embedding reconstruction",
+    "training_labels_used": false,
+    "train_only": true,
+    "epochs": 30,
+    "latent_dimension": 128,
+    "initial_training_loss": 0.5721922273072191,
+    "last_training_loss": 0.1369926153470914,
+    "selected_in_final_model": true
+  },
+  "fresh_test_metrics": {
+    "candidate_accuracy": 0.6956521739130435,
+    "macro_f1": 0.6865974155779254,
+    "known_species_recognition_rate": 0.391304347826087,
+    "wrong_known_species_acceptance_rate": 0.043478260869565216,
+    "known_review_rate": 0.5652173913043478,
+    "unknown_rejection_rate": 0.8888888888888888,
+    "unknown_review_rate": 0.8888888888888888,
+    "unknown_false_acceptance_rate": 0.1111111111111111,
+    "known_samples": 69,
+    "unknown_samples": 9
+  },
+  "classes": [
+    "Asian Koel",
+    "Common Myna",
+    "House Crow",
+    "Indian Peafowl",
+    "Rose-ringed Parakeet"
+  ],
+  "confusion_matrix": [
+    [
+      8,
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      2,
+      8,
+      1,
+      3,
+      1
+    ],
+    [
+      1,
+      2,
+      6,
+      1,
+      0
+    ],
+    [
+      0,
+      2,
+      2,
+      17,
+      0
+    ],
+    [
+      0,
+      2,
+      3,
+      0,
+      9
+    ]
+  ],
+  "test_data_used_for_training_or_threshold_selection": false,
+  "limitations": [
+    "Small pilot, no real-world field validation; confidence is not calibrated probability.",
+    "Exact pilot IDs and hashes excluded; dHash is an approximate duplicate check.",
+    "Photographer grouping only where identifiable; unrecognized source overlap may remain.",
+    "Unknown validation and test taxa differ but are only a small sample of possible unknown taxa.",
+    "Only image V3 is developed; audio, legacy APIs and model promotion are unchanged."
+  ]
+}

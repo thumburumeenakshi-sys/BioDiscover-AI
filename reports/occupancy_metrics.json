@@ -1,0 +1,27 @@
+{
+    "success": true,
+    "model_version": "1.0",
+    "algorithm": "Logistic Regression + Bayesian Evidence Fusion",
+    "validation_method": "5-fold site-grouped CV",
+    "cal_sites": 60,
+    "blind_sites": 60,
+    "validation_records": 2400,
+    "blind_predictions": 2400,
+    "metrics": {
+        "accuracy": 0.85375,
+        "precision": 0.8648180242634316,
+        "recall": 0.8365465213746857,
+        "f1_score": 0.8504473796335748,
+        "roc_auc": 0.9300698426543681,
+        "brier_score": 0.10783686927884081,
+        "prior_only_brier_score": 0.20827684985950873
+    },
+    "blind_status_counts": {
+        "uncertain": 970,
+        "likely_present": 783,
+        "likely_absent": 647
+    },
+    "mean_uncertainty": 0.5787892909580786,
+    "evidence_weight": 0.5,
+    "blind_labels_used": false
+}
