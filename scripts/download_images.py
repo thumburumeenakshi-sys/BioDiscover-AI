@@ -1,9 +1,7 @@
-
 from pathlib import Path
 from io import BytesIO
 import csv
 import time
-
 import requests
 from PIL import Image
 from tqdm import tqdm
@@ -26,7 +24,9 @@ SPECIES = [
 ALLOWED_LICENSES = {"cc0", "cc-by"}
 
 # Small pilot collection
-PILOT_LIMIT = 10
+KNOWN_LIMIT = 100
+UNKNOWN_LIMIT = 50
+MAX_PAGES = 50
 
 session = requests.Session()
 
@@ -62,6 +62,8 @@ def collect_images():
             for row in csv.DictReader(f):
                 existing[row["observation_id"]] = row
 
+    seen_photos = {str(row["photo_id"]) for row in existing.values()}
+
     with metadata_path.open(
         "a", newline="", encoding="utf-8"
     ) as manifest:
@@ -75,6 +77,7 @@ def collect_images():
 
         for common, scientific, category in SPECIES:
 
+            limit = KNOWN_LIMIT if category == "known" else UNKNOWN_LIMIT
             print(f"\nCollecting: {common}")
 
             base = (
@@ -92,115 +95,126 @@ def collect_images():
                 for row in existing.values()
             )
 
-            if count >= PILOT_LIMIT:
-                print("Pilot target already reached")
+            if count >= limit:
+                print("Target already reached")
                 continue
 
-            response = session.get(
-                API,
-                params={
-                    "taxon_name": scientific,
-                    "quality_grade": "research",
-                    "photo_license": "cc0,cc-by",
-                    "photos": "true",
-                    "per_page": 100
-                },
-                timeout=30
-            )
+            for page in range(1, MAX_PAGES + 1):
+                if count >= limit:
+                    break
+                response = session.get(
+                    API,
+                    params={
+                        "taxon_name": scientific,
+                        "quality_grade": "research",
+                        "photo_license": "cc0,cc-by",
+                        "photos": "true",
+                        "per_page": 100,
+                        "page": page,
+                        "order_by": "id",
+                        "order": "desc"
+                    },
+                    timeout=30
+                )
 
-            time.sleep(1.2)
-            response.raise_for_status()
+                time.sleep(1.2)
+                response.raise_for_status()
 
-            observations = response.json()["results"]
-
-            for obs in tqdm(observations):
-
-                if count >= PILOT_LIMIT:
+                observations = response.json()["results"]
+                if not observations:
                     break
 
-                obs_id = str(obs["id"])
+                for obs in tqdm(observations):
 
-                if obs_id in existing:
-                    continue
-
-                if obs.get("taxon", {}).get("name") != scientific:
-                    continue
-
-                for photo in obs.get("photos", []):
-
-                    license_code = photo.get("license_code")
-
-                    if license_code not in ALLOWED_LICENSES:
-                        continue
-
-                    url = photo.get("url") or ""
-
-                    if not url.startswith(
-                        "https://inaturalist-open-data.s3.amazonaws.com/"
-                    ):
-                        continue
-
-                    url = url.replace(
-                        "/square.", "/medium."
-                    )
-
-                    path = folder / f"{obs_id}.jpg"
-
-                    try:
-                        time.sleep(1.2)
-
-                        image_response = session.get(
-                            url, timeout=30
-                        )
-
-                        image_response.raise_for_status()
-
-                        with Image.open(
-                            BytesIO(image_response.content)
-                        ) as image:
-                            image.convert("RGB").save(
-                                path, quality=95
-                            )
-
-                        row = {
-                            "observation_id": obs_id,
-                            "photo_id": photo["id"],
-                            "species": common,
-                            "scientific_name": scientific,
-                            "category": category,
-                            "license": license_code,
-                            "attribution": photo.get(
-                                "attribution", ""
-                            ),
-                            "source_url": (
-                                "https://www.inaturalist.org/"
-                                f"observations/{obs_id}"
-                            ),
-                            "photo_url": url,
-                            "file_path": str(
-                                path.relative_to(ROOT)
-                            )
-                        }
-
-                        writer.writerow(row)
-                        manifest.flush()
-
-                        existing[obs_id] = row
-                        count += 1
+                    if count >= limit:
                         break
 
-                    except requests.HTTPError as error:
-                        if error.response.status_code == 429:
-                            raise
+                    obs_id = str(obs["id"])
 
-                        print(f"Download failed: {error}")
+                    if obs_id in existing:
+                        continue
 
-                    except Exception as error:
-                        print(f"Skipped image: {error}")
+                    if obs.get("taxon", {}).get("name") != scientific:
+                        continue
+
+                    for photo in obs.get("photos", []):
+
+                        license_code = photo.get("license_code")
+
+                        if str(photo.get("id")) in seen_photos:
+                            continue
+                        if license_code not in ALLOWED_LICENSES:
+                            continue
+
+                        url = photo.get("url") or ""
+
+                        if not url.startswith(
+                            "https://inaturalist-open-data.s3.amazonaws.com/"
+                        ):
+                            continue
+
+                        url = url.replace(
+                            "/square.", "/medium."
+                        )
+
+                        path = folder / f"{obs_id}.jpg"
+
+                        try:
+                            time.sleep(1.2)
+
+                            image_response = session.get(
+                                url, timeout=30
+                            )
+
+                            image_response.raise_for_status()
+
+                            with Image.open(
+                                BytesIO(image_response.content)
+                            ) as image:
+                                image.convert("RGB").save(
+                                    path, quality=95
+                                )
+
+                            row = {
+                                "observation_id": obs_id,
+                                "photo_id": photo["id"],
+                                "species": common,
+                                "scientific_name": scientific,
+                                "category": category,
+                                "license": license_code,
+                                "attribution": photo.get(
+                                    "attribution", ""
+                                ),
+                                "source_url": (
+                                    "https://www.inaturalist.org/"
+                                    f"observations/{obs_id}"
+                                ),
+                                "photo_url": url,
+                                "file_path": str(
+                                    path.relative_to(ROOT)
+                                )
+                            }
+
+                            writer.writerow(row)
+                            manifest.flush()
+
+                            existing[obs_id] = row
+                            seen_photos.add(str(photo["id"]))
+                            count += 1
+                            break
+
+                        except requests.HTTPError as error:
+                            if error.response.status_code == 429:
+                                raise
+
+                            print(f"Download failed: {error}")
+
+                        except Exception as error:
+                            print(f"Skipped image: {error}")
 
             print(f"{common}: {count} images")
 
-    print("\nPilot collection finished!")
+    print("\nImage collection finished!")
     print(f"Metadata saved: {metadata_path}")
 
 

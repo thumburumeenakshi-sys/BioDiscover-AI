@@ -1,69 +1,17 @@
-
 import sys
 import json
-
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[1]
-
-sys.path.insert(
-    0,
-    str(ROOT / "backend")
-)
-
-from services.evaluation_service import (
-    run_full_evaluation
-)
-
+sys.path.insert(0, str(ROOT / "backend"))
+from services.evaluation_service import run_full_evaluation
 
 if __name__ == "__main__":
-
-    print("=" * 60)
-
-    print("BIODISCOVER AI - MODEL EVALUATION")
-
-    print("=" * 60)
-
-    report = run_full_evaluation()
-
-    for modality in ["image", "audio"]:
-
-        result = report[modality]
-
-        summary = {
-            "modality": modality,
-            "test_samples": result["test_samples"],
-            "unknown_samples": result["unknown_samples"],
-            "accuracy": result["accuracy"],
-            "precision": result["precision"],
-            "recall": result["recall"],
-            "f1_score": result["f1_score"],
-            "species_candidate_accuracy":
-                result["species_candidate_accuracy"],
-            "known_species_recognition_rate":
-                result["known_species_recognition_rate"],
-            "unknown_rejection_rate":
-                result["unknown_rejection_rate"],
-            "unknown_false_acceptance_rate":
-                result["unknown_false_acceptance_rate"],
-            "noise_rejection_rate":
-                result["noise_rejection_rate"]
-        }
-
-        print(json.dumps(summary, indent=4))
-
-    print("\nFUSION LOGIC TESTS")
-
-    print(json.dumps({
-        "total_tests": report["fusion"]["total_tests"],
-        "passed": report["fusion"]["passed"],
-        "failed": report["fusion"]["failed"],
-        "pass_rate": report["fusion"]["pass_rate"]
-    }, indent=4))
-
-    print("\nEvaluation completed successfully.")
-
-    print(
-        "Reports saved in backend/storage/evaluation"
-    )
+    version = sys.argv[1] if len(sys.argv) > 1 else "1.0"
+    print(f"BIODISCOVER AI - MODEL EVALUATION {version}")
+    report = run_full_evaluation(version)
+    keys = ["modality", "model_version", "algorithm", "test_samples", "unknown_samples", "accuracy", "precision", "recall", "f1_score", "species_candidate_accuracy", "known_species_recognition_rate", "unknown_rejection_rate", "unknown_review_rate", "unknown_false_acceptance_rate", "unknown_misclassified_as_noise_rate", "wrong_known_species_acceptance_rate", "noise_rejection_rate"]
+    for modality in ("image", "audio"):
+        print(json.dumps({key: report[modality][key] for key in keys}, indent=4))
+    print(json.dumps({key: report["fusion"][key] for key in ("total_tests", "passed", "failed", "pass_rate")}, indent=4))
+    print("Reports saved in backend/storage/evaluation" + ("/v2" if version == "2.0" else ""))

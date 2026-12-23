@@ -12,6 +12,7 @@ from routes import fusion
 from routes import evaluation
 from routes import custom_models
 from routes import adaptive
+from routes import explanation
 
 app = FastAPI(
     title="BioDiscover AI",
@@ -59,3 +60,4 @@ app.include_router(fusion.router)
 app.include_router(evaluation.router)
 app.include_router(custom_models.router)
 app.include_router(adaptive.router)
+app.include_router(explanation.router)

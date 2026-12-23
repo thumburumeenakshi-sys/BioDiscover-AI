@@ -1,4 +1,3 @@
-
 from pathlib import Path
 from datetime import datetime, timezone
 import json
@@ -20,7 +19,7 @@ from .prediction_service import (
 )
 
 from .fusion_service import fuse_predictions
-
+from .custom_prediction_service import predict_custom_species
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -37,8 +36,7 @@ def rate(numerator, denominator):
         numerator / denominator, 4
     ) if denominator else None
 
-
-def evaluate_samples(data, modality):
+def evaluate_samples(data, modality, version="1.0"):
 
     records = []
 
@@ -54,12 +52,8 @@ def evaluate_samples(data, modality):
             f"Evaluating {modality}: {path.name}",
             flush=True
         )
-
-        prediction = predict_species(
-            path,
-            modality
-        )
-
+        predictor = predict_custom_species if version == "2.0" else predict_species
+        prediction = predictor(path, modality)
         records.append({
             "file_path": str(row["file_path"]),
             "modality": modality,
@@ -81,7 +75,18 @@ def evaluate_samples(data, modality):
     return pd.DataFrame(records)
 
 
-def evaluate_modality(modality):
+def evaluate_modality(modality, version="1.0"):
+
+    if version not in {"1.0", "2.0"}:
+        raise ValueError("Unsupported model version")
+
+    output_dir = (
+        RESULTS / "v2"
+        if version == "2.0"
+        else RESULTS
+    )
+
+    output_dir.mkdir(parents=True, exist_ok=True)
 
     test = pd.read_csv(SPLITS / "test.csv")
 
@@ -89,15 +94,8 @@ def evaluate_modality(modality):
         SPLITS / "unknown_test.csv"
     )
 
-    known_results = evaluate_samples(
-        test,
-        modality
-    )
-
-    unknown_results = evaluate_samples(
-        unknown,
-        modality
-    )
+    known_results = evaluate_samples(test, modality, version)
+    unknown_results = evaluate_samples(unknown, modality, version)
 
     if known_results.empty or unknown_results.empty:
         raise ValueError(
@@ -156,21 +154,31 @@ def evaluate_modality(modality):
         == "environmental_noise"
     ).sum()
 
+    if version == "2.0":
+        model_dir = ROOT / "backend/storage/models/v2"
+        metrics = json.loads((model_dir / f"{modality}_metrics.json").read_text(encoding="utf-8"))
+        thresholds = json.loads((model_dir / f"{modality}_thresholds.json").read_text(encoding="utf-8"))["optimized_thresholds"]
+        algorithm = metrics["algorithm"]
+        confidence_threshold = thresholds["confidence_threshold"]
+        margin_threshold = thresholds["margin_threshold"]
+    else:
+        algorithm = "Random Forest"
+        confidence_threshold = THRESHOLDS[modality]
+        margin_threshold = 0.10
+
     report = {
 
         "modality": modality,
 
-        "algorithm": "Random Forest",
+        "algorithm": algorithm,
 
-        "model_version": "1.0",
+        "model_version": version,
 
         "evaluation_split": "test",
 
-        "confidence_threshold": THRESHOLDS[
-            modality
-        ],
+        "confidence_threshold": confidence_threshold,
 
-        "margin_threshold": 0.10,
+        "margin_threshold": margin_threshold,
 
         "test_samples": int(len(known_results)),
 
@@ -265,6 +273,12 @@ def evaluate_modality(modality):
             len(noise)
         ),
 
+        "unknown_misclassified_as_noise_rate": rate(
+            int((unknown_results["status"] == "environmental_noise").sum()), len(unknown_results)
+        ),
+        "wrong_known_species_acceptance_rate": rate(
+            int(((species["status"] == "known_species") & (species["actual_label"] != species["candidate_species"])).sum()), len(species)
+        ),
         "classes": labels,
 
         "confusion_matrix": confusion_matrix(
@@ -302,17 +316,17 @@ def evaluate_modality(modality):
     }
 
     known_results.to_csv(
-        RESULTS / f"{modality}_test_predictions.csv",
+        output_dir / f"{modality}_test_predictions.csv",
         index=False
     )
 
     unknown_results.to_csv(
-        RESULTS / f"{modality}_unknown_predictions.csv",
+        output_dir / f"{modality}_unknown_predictions.csv",
         index=False
     )
 
     with (
-        RESULTS / f"{modality}_evaluation.json"
+        output_dir / f"{modality}_evaluation.json"
     ).open("w", encoding="utf-8") as file:
 
         json.dump(
@@ -325,7 +339,7 @@ def evaluate_modality(modality):
     return report
 
 
-def evaluate_fusion():
+def evaluate_fusion(output_dir=RESULTS):
 
     def mock_prediction(
         species,
@@ -491,7 +505,7 @@ def evaluate_fusion():
     }
 
     with (
-        RESULTS / "fusion_evaluation.json"
+        output_dir / "fusion_evaluation.json"
     ).open("w", encoding="utf-8") as file:
 
         json.dump(report, file, indent=4)
@@ -499,31 +513,20 @@ def evaluate_fusion():
     return report
 
 
-def run_full_evaluation():
-
-    image = evaluate_modality("image")
-
-    audio = evaluate_modality("audio")
-
-    fusion = evaluate_fusion()
-
+def run_full_evaluation(version="1.0"):
+    if version not in {"1.0", "2.0"}:
+        raise ValueError("Unsupported model version")
+    output_dir = RESULTS / "v2" if version == "2.0" else RESULTS
+    output_dir.mkdir(parents=True, exist_ok=True)
     report = {
         "success": True,
-        "image": image,
-        "audio": audio,
-        "fusion": fusion,
-        "test_data_used_for_training": False
+        "model_version": version,
+        "image": evaluate_modality("image", version),
+        "audio": evaluate_modality("audio", version),
+        "fusion": evaluate_fusion(output_dir),
+        "test_data_used_for_training": False,
+        "evaluation_note": "Held-out benchmark; fresh independent data is required after further tuning."
     }
-
-    with (
-        RESULTS / "evaluation_summary.json"
-    ).open("w", encoding="utf-8") as file:
-
-        json.dump(
-            report,
-            file,
-            indent=4,
-            allow_nan=False
-        )
-
+    with (output_dir / "evaluation_summary.json").open("w", encoding="utf-8") as file:
+        json.dump(report, file, indent=4, allow_nan=False)
     return report

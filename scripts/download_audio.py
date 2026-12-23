@@ -1,4 +1,3 @@
-
 from pathlib import Path
 from urllib.parse import urlparse
 import os
@@ -20,7 +19,8 @@ API_URL = "https://xeno-canto.org/api/3/recordings"
 if not API_KEY:
     raise SystemExit("API key missing. Check backend/.env")
 
-LIMIT = 10
+KNOWN_LIMIT = 100
+UNKNOWN_LIMIT = 50
 
 SPECIES = [
     ("Indian Peafowl", "Pavo cristatus", "known"),
@@ -92,6 +92,7 @@ def collect_audio():
 
         for common, scientific, category in SPECIES:
 
+            limit = KNOWN_LIMIT if category == "known" else UNKNOWN_LIMIT
             print(f"\nCollecting: {common}")
 
             base = (
@@ -111,7 +112,7 @@ def collect_audio():
 
             page = 1
 
-            while count < LIMIT and page <= 50:
+            while count < limit and page <= 50:
 
                 try:
                     response = session.get(
@@ -139,7 +140,7 @@ def collect_audio():
 
                 for rec in recordings:
 
-                    if count >= LIMIT:
+                    if count >= limit:
                         break
 
                     rec_id = str(rec.get("id", ""))
@@ -261,11 +262,11 @@ def collect_audio():
 
                         print(
                             f"Downloaded XC{rec_id} "
-                            f"({count}/{LIMIT})"
+                            f"({count}/{limit})"
                         )
 
-                    except Exception:
-                        print(f"Skipped XC{rec_id}")
+                    except Exception as error:
+                        print(f"Skipped XC{rec_id}: {type(error).__name__}")
 
                     finally:
                         temp.unlink(missing_ok=True)
@@ -276,7 +277,7 @@ def collect_audio():
                 page += 1
                 time.sleep(1.5)
 
-            print(f"{common}: {count}/{LIMIT} recordings")
+            print(f"{common}: {count}/{limit} recordings")
 
     print("\nAudio collection finished!")
     print(f"Metadata saved: {MANIFEST}")

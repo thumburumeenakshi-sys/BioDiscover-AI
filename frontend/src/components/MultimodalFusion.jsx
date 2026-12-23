@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import axios from "axios";
 
@@ -16,7 +15,9 @@ import {
 
 import "./GhostPopulation.css";
 
-const API = "http://127.0.0.1:8000/api/fusion";
+const API = `${(import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/+$/, "")}/api/fusion`;
+const EMPTY_CONTEXT = { state: "", habitat: "", season: "", latitude: "", longitude: "" };
+const fieldStyle = { width: "100%", boxSizing: "border-box", background: "#091321", color: "#e2e8f0", border: "1px solid #304157", borderRadius: 9, padding: 12, marginTop: 8 };
 
 const percent = value =>
   value == null
@@ -161,6 +162,7 @@ function UploadCard({ modality, file, onChange, disabled }) {
 
 export default function MultimodalFusion() {
 
+  const [context, setContext] = useState(EMPTY_CONTEXT);
   const [image, setImage] = useState(null);
   const [audio, setAudio] = useState(null);
 
@@ -188,6 +190,11 @@ export default function MultimodalFusion() {
       return;
     }
 
+    const lat = context.latitude.trim(), lon = context.longitude.trim();
+    if (Boolean(lat) !== Boolean(lon) || (lat && (!Number.isFinite(Number(lat)) || Math.abs(Number(lat)) > 90 || !Number.isFinite(Number(lon)) || Math.abs(Number(lon)) > 180))) {
+      setError("Enter both valid coordinates (latitude -90 to 90, longitude -180 to 180).");
+      return;
+    }
     setLoading(true);
     setError("");
     setResult(null);
@@ -196,6 +203,9 @@ export default function MultimodalFusion() {
 
     if (image) form.append("image", image);
     if (audio) form.append("audio", audio);
+    Object.entries(context).forEach(([key, value]) => {
+      if (value.trim()) form.append(key, value.trim());
+    });
 
     try {
 
@@ -220,6 +230,7 @@ export default function MultimodalFusion() {
   }
 
   function reset() {
+    setContext(EMPTY_CONTEXT);
     setImage(null);
     setAudio(null);
     setResult(null);
@@ -246,7 +257,7 @@ export default function MultimodalFusion() {
           <h1>Multimodal AI Fusion</h1>
 
           <p>
-            Combine visual and acoustic evidence to
+            Combine visual, acoustic and ecological evidence to
             recognize wildlife, identify unfamiliar
             patterns and resolve conflicting predictions.
           </p>
@@ -274,6 +285,23 @@ export default function MultimodalFusion() {
         />
 
       </div>
+
+      <section className="gp-panel">
+        <span className="gp-eyebrow">ECOLOGICAL INTELLIGENCE</span>
+        <h2>Observation Context (optional)</h2>
+        <p className="gp-muted">Compare a recognized candidate with local GBIF occurrence records. Leave unknown fields blank.</p>
+        <div style={{display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 16, marginTop: 20}}>
+          {Object.entries({state: "State", habitat: "Habitat", season: "Season", latitude: "Latitude", longitude: "Longitude"}).map(([key, name]) => (
+            <label key={key}>{name}
+              <input style={fieldStyle} disabled={loading} value={context[key]}
+                maxLength={key === "season" ? 50 : 100}
+                placeholder={{state:"Tamil Nadu", habitat:"Forest", season:"Winter", latitude:"11.41", longitude:"76.70"}[key]}
+                onChange={e => { setContext(old => ({...old, [key]: e.target.value})); setResult(null); setError(""); }} />
+            </label>
+          ))}
+        </div>
+        <p className="gp-muted" style={{marginTop:16}}>Coordinates are optional but must be supplied together. Missing records do not establish species absence.</p>
+      </section>
 
       <section className="gp-panel">
 
@@ -365,7 +393,7 @@ export default function MultimodalFusion() {
               </div>
 
               <div>
-                <span>Confidence score</span>
+                <span>Model confidence score</span>
                 <strong>
                   {percent(result.confidence)}
                 </strong>
@@ -397,6 +425,27 @@ export default function MultimodalFusion() {
             </div>
 
           </section>
+
+          {result.ecological_context && (
+            <section className="gp-panel">
+              <span className="gp-eyebrow">ECOLOGICAL EVIDENCE</span>
+              <h2>Occurrence reference analysis</h2>
+              <div className="gp-performance">
+                <div><span>Context status</span><strong>{label(result.ecological_context.status)}</strong></div>
+                <div><span>Reference records</span><strong>{["not_requested", "identity_unresolved", "reference_unavailable"].includes(result.ecological_context.status) ? "N/A" : result.ecological_context.reference_records}</strong></div>
+                <div><span>Investigation priority</span><strong>{label(result.investigation_priority)}</strong></div>
+              </div>
+              {Object.keys(result.ecological_context.context || {}).length > 0 && <p className="gp-muted">Submitted context: {Object.entries(result.ecological_context.context).map(([key,value]) => `${label(key)}: ${value}`).join(" · ")}</p>}
+              <div className="gp-performance">
+                {Object.entries(result.ecological_context.matching_records || {}).map(([key, count]) => (
+                  <div key={key}><span>{label(key)}</span><strong>{count}</strong></div>
+                ))}
+              </div>
+              {result.ecological_context.matching_counts_are_independent && <p className="gp-muted">Matching counts are independent, not a joint habitat/location match.</p>}
+              <p className="gp-muted">{result.ecological_context.limitation}</p>
+              <p className="gp-muted">{result.confidence_note}</p>
+            </section>
+          )}
 
           <section className="gp-panel">
 
