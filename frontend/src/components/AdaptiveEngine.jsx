@@ -31,7 +31,7 @@ import {
 import "./GhostPopulation.css";
 import "./CustomModels.css";
 
-const API = "http://127.0.0.1:8000/api/adaptive";
+const API = ((import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/+$/, "") + "/api/adaptive");
 
 const pct = (v) =>
   v == null ? "N/A" : `${(v * 100).toFixed(1)}%`;

@@ -27,7 +27,7 @@ import {
 import "./GhostPopulation.css";
 import "./ModelEvaluation.css";
 
-const API = "http://127.0.0.1:8000/api/evaluation";
+const API = ((import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/+$/, "") + "/api/evaluation");
 
 const percent = value =>
   value == null

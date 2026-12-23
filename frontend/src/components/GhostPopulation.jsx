@@ -30,7 +30,7 @@ import {
 
 import "./GhostPopulation.css";
 
-const API = "http://127.0.0.1:8000/api/ghost";
+const API = ((import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/+$/, "") + "/api/ghost");
 
 const WAVES = ["W0", "W1", "W2", "W3"];
 

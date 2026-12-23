@@ -27,7 +27,7 @@ import {
 import "./GhostPopulation.css";
 
 const API =
-  "http://127.0.0.1:8000/api/discovery/clusters";
+  ((import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/+$/, "") + "/api/discovery/clusters");
 
 const COLORS = [
   "#2dd4bf",

@@ -75,7 +75,7 @@ function App() {
     async function refresh() {
       const entries = await Promise.all(Object.entries(endpoints).map(async ([key, path]) => {
         try {
-          const { data } = await axios.get(`http://127.0.0.1:8000/api${path}`, { timeout: 120000 });
+          const { data } = await axios.get(`${(import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/+$/, "")}/api${path}`, { timeout: 120000 });
           return [key, data];
         } catch { return [key, null]; }
       }));
@@ -89,7 +89,7 @@ function App() {
     const checkHealth = async () => {
       try {
         const response = await axios.get(
-          "http://127.0.0.1:8000/api/health",
+          ((import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/+$/, "") + "/api/health"),
           { timeout: 3000 }
         );
         setBackendOnline(response.data.status === "healthy");
@@ -350,7 +350,7 @@ function App() {
           >
             <Dna size={48} />
             <h1>{activePage}</h1>
-            <p>Local research workspace. API: http://127.0.0.1:8000. Public deployment requires separate configuration.</p>
+            <p>Research workspace. API connectivity is configured for the current environment.</p>
             <button
               className="primary-button"
               onClick={() => navigate("Overview")}
