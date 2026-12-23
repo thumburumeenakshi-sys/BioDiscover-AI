@@ -7,7 +7,7 @@ BioDiscover AI is a research prototype for multimodal biodiversity monitoring. I
 
 - **Live demo:** https://bio-discover-ai.vercel.app/
 - **Source:** https://github.com/thumburumeenakshi-sys/BioDiscover-AI
-- **Demo availability:** the Vercel frontend is hosted online; AI processing runs on a local FastAPI instance through a temporary tunnel. The backend must remain running. The public copy restricts private observation access, feedback and retraining; full research workflows run locally.
+- **Demo availability:** Frontend, visual inference and acoustic inference are deployed on Vercel. No local laptop or tunnel is required.
 
 ## What the platform does
 
@@ -117,7 +117,7 @@ Open the local URL supplied by Vite (normally http://localhost:5173). Health end
 
 ### Data and artifact prerequisites
 
-The raw datasets, model binaries and mutable storage are intentionally excluded from public Git. The project uses iNaturalist imagery, Xeno-canto wildlife recordings, ESC-50 noise recordings, GBIF ecological metadata and the organizer-supplied Ghost Population dataset. Preserve attribution and applicable licenses; obtain the organizer dataset separately from authorized distribution channels.
+Raw datasets and private mutable storage are excluded from public Git. Selected trained model artifacts and derived reports are included in the cloud deployment. The project uses iNaturalist imagery, Xeno-canto wildlife recordings, ESC-50 noise recordings, GBIF ecological metadata and the organizer-supplied Ghost Population dataset. Preserve attribution and applicable licenses; obtain the organizer dataset separately from authorized distribution channels.
 
 The scripts expect local dataset manifests and files under `datasets/`. Collection and model-training scripts may need network access, source data and the original package versions. The pretrained MobileNet weights must be cached/downloaded before running the advanced feature extractor offline. Once prerequisites and weights are present, core local analysis does not require a hosted AI API or an internet connection.
 
@@ -147,7 +147,15 @@ python scripts/optimize_ghost_audit.py
 
 ### Public hackathon demo
 
-The deployment uses the same application with `VITE_API_URL` configured on Vercel. `scripts/prepare_public_demo.py` creates a temporary demo copy and runs a restricted FastAPI instance on port 8001. A temporary Cloudflare tunnel forwards HTTPS requests to that port. A new tunnel URL requires updating `VITE_API_URL` and redeploying the frontend. Do not submit private data to the unauthenticated demo; stop the temporary tunnel after evaluation.
+The public deployment runs on three Vercel projects:
+
+- Frontend: https://bio-discover-ai.vercel.app/
+- Cloud API: https://bio-discover-ai-backend-six.vercel.app/
+- Acoustic API: https://biodiscover-ai-audio.vercel.app/
+
+The visual service uses ONNX MobileNetV3 features for the candidate model. Live baseline image and audio inference and Ghost Population report access have been verified.
+
+The cloud version serves inference and saved research reports. Dataset modification, synthetic generation, retraining and adaptive feedback remain local workflows. Public uploads are limited to 4 MB. Do not upload private data.
 
 ## Scientific limitations and future work
 
