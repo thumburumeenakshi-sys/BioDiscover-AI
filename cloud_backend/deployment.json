@@ -40,5 +40,11 @@
   ],
   "cloud_image_runtime": "ONNX MobileNetV3 via OpenCV DNN (same pretrained weights)",
   "onnx_local_equivalence_checks": 11,
-  "onnx_max_normalized_embedding_error": 2.16066837310791e-06
+  "onnx_max_normalized_embedding_error": 2.16066837310791e-06,
+  "cloud_inference_architecture": {
+    "gateway": "Visual inference and saved reports",
+    "acoustic_service": "https://biodiscover-ai-audio.vercel.app",
+    "audio_configuration": "AUDIO_API_URL environment variable may override URL",
+    "fusion": "Visual and acoustic predictions combined by original decision fusion"
+  }
 }

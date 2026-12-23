@@ -5,8 +5,6 @@ import io
 import joblib
 import numpy as np
 from PIL import Image, ImageOps
-import librosa
-import soundfile as sf
 from .feature_service import extract_image_features, extract_audio_features
 from .advanced_feature_service import extract_advanced_features
 

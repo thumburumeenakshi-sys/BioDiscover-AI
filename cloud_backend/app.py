@@ -61,14 +61,85 @@ def capabilities():
     result.update(maximum_file_size_mb=4, ecological_context_supported=False)
     return result
 
+
+# Audio inference is served by a separate lightweight cloud deployment.
+from urllib.request import Request as OutgoingRequest, urlopen
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlparse
+from uuid import uuid4
+from starlette.concurrency import run_in_threadpool
+
+AUDIO_URL = os.environ.get("AUDIO_API_URL", "https://biodiscover-ai-audio.vercel.app").rstrip("/")
+AUDIO_EXTENSIONS = {".wav", ".mp3", ".flac", ".ogg"}
+IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
+
+def suffix(file):
+    return Path(file.filename or "").suffix.lower()
+
+def post_audio(path, data, extension, version=None):
+    parsed = urlparse(AUDIO_URL)
+    if parsed.scheme != "https" or not parsed.hostname or not parsed.hostname.endswith(".vercel.app"):
+        raise HTTPException(503, "Cloud acoustic service URL is not configured.")
+    boundary = uuid4().hex
+    body = (
+        f"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"sample{extension}\"\r\n"
+        "Content-Type: application/octet-stream\r\n\r\n"
+    ).encode() + data + b"\r\n"
+    if version is not None:
+        if version not in ("1.0","2.0"):
+            raise HTTPException(400,"Unsupported model version")
+        body += (f"--{boundary}\r\nContent-Disposition: form-data; name=\"version\"\r\n\r\n{version}\r\n").encode()
+    body += f"--{boundary}--\r\n".encode()
+    req = OutgoingRequest(AUDIO_URL + path, data=body, method="POST", headers={
+        "Content-Type": f"multipart/form-data; boundary={boundary}",
+        "Accept": "application/json",
+    })
+    try:
+        with urlopen(req, timeout=270) as response:
+            return json.load(response)
+    except HTTPError as exc:
+        try:
+            detail = json.load(exc).get("detail", "Acoustic service unavailable")
+        except Exception:
+            detail = "Acoustic service unavailable"
+        raise HTTPException(exc.code if 400 <= exc.code < 500 else 502, detail)
+    except (URLError, TimeoutError, ValueError):
+        raise HTTPException(503, "Acoustic service temporarily unavailable; retry shortly.")
+
+async def remote_audio(file, path, version=None):
+    extension = suffix(file)
+    name = file.filename
+    try:
+        if extension not in AUDIO_EXTENSIONS:
+            raise HTTPException(400, "Unsupported audio format")
+        data = await file.read(3_990_000)
+        if not data:
+            raise HTTPException(400, "Empty file")
+        if await file.read(1):
+            raise HTTPException(413, "Cloud demo: combined upload limit is 4 MB.")
+        result = await run_in_threadpool(post_audio, path, data, extension, version)
+        if isinstance(result, dict) and "filename" in result:
+            result["filename"] = name
+        return result
+    finally:
+        await file.close()
+
 @app.post("/api/predict")
 @app.post("/api/predict/")
 async def predict(file: UploadFile = File(...)):
+    if suffix(file) in AUDIO_EXTENSIONS:
+        return await remote_audio(file, "/api/predict")
+    if suffix(file) not in IMAGE_EXTENSIONS:
+        raise HTTPException(400,"Unsupported file format")
     from routes.prediction import predict as run
     return await run(file)
 
 @app.post("/api/custom-models/predict")
 async def custom_predict(file: UploadFile = File(...)):
+    if suffix(file) in AUDIO_EXTENSIONS:
+        return await remote_audio(file, "/api/custom-models/predict")
+    if suffix(file) not in IMAGE_EXTENSIONS:
+        raise HTTPException(400,"Unsupported file format")
     from routes.custom_models import custom_predict as run
     return await run(file)
 
@@ -80,12 +151,35 @@ async def fusion(image: UploadFile | None = File(None),
                  season: str | None = Form(None, max_length=50),
                  latitude: float | None = Form(None, ge=-90, le=90),
                  longitude: float | None = Form(None, ge=-180, le=180)):
-    from routes.fusion import analyze_fusion
-    return await analyze_fusion(image, audio, state, habitat, season, latitude, longitude)
+    from services.fusion_service import fuse_predictions
+    try:
+        if image is None and audio is None:
+            raise HTTPException(400, "Upload at least one image or audio file")
+        if (latitude is None) != (longitude is None):
+            raise HTTPException(400, "Provide both latitude and longitude")
+        if image is not None and suffix(image) not in IMAGE_EXTENSIONS:
+            raise HTTPException(400,"Invalid image file format")
+        if audio is not None and suffix(audio) not in AUDIO_EXTENSIONS:
+            raise HTTPException(400,"Invalid audio file format")
+        image_result = await predict(image) if image is not None else None
+        audio_result = await remote_audio(audio, "/api/predict") if audio is not None else None
+        context = {"state":state.strip() if state else None,
+                   "habitat":habitat.strip() if habitat else None,
+                   "season":season.strip() if season else None,
+                   "latitude":latitude, "longitude":longitude}
+        return await run_in_threadpool(fuse_predictions, image=image_result, audio=audio_result, context=context)
+    finally:
+        for file in (image, audio):
+            if file is not None:
+                await file.close()
 
 @app.post("/api/explain")
 @app.post("/api/explain/")
 async def explain(file: UploadFile = File(...), version: str = Form("1.0")):
+    if suffix(file) in AUDIO_EXTENSIONS:
+        return await remote_audio(file, "/api/explain", version)
+    if suffix(file) not in IMAGE_EXTENSIONS:
+        raise HTTPException(400,"Unsupported file format")
     from routes.explanation import explain as run
     return await run(file, version)
 
