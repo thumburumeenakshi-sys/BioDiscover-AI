@@ -1,1 +1,44 @@
-{"mode": "public_cloud_evaluation", "exported_at": "2026-12-23T06:02:26.105750+00:00", "snapshot_source": "Actual outputs from restricted local research demo", "saved_report_endpoints": ["/api/adaptive/drift-history", "/api/adaptive/labels", "/api/adaptive/model-registry", "/api/adaptive/queue", "/api/adaptive/summary", "/api/adaptive/training-history", "/api/custom-models/summary", "/api/datasets/formats", "/api/discovery/clusters/audio", "/api/discovery/clusters/image", "/api/evaluation/summary", "/api/fusion/capabilities", "/api/ghost/audit-cases", "/api/ghost/audit-plan", "/api/ghost/dashboard", "/api/ghost/occupancy", "/api/ghost/regional-trends", "/api/ghost/species-trends", "/api/ghost/trends", "/api/models/metrics", "/api/synthetic/types"], "live_inference": ["V1 image/audio", "V2 candidate image/audio", "fusion", "explanation"], "limitations": ["No persistent upload or training storage", "Dataset modification, synthetic generation and adaptive writes are local only", "Ecological reference coordinates are not bundled", "4 MB total request body limit", "V2 remains experimental; V3 not promoted"]}
+{
+  "mode": "public_cloud_evaluation",
+  "exported_at": "2026-12-23T06:02:26.105750+00:00",
+  "snapshot_source": "Actual outputs from restricted local research demo",
+  "saved_report_endpoints": [
+    "/api/adaptive/drift-history",
+    "/api/adaptive/labels",
+    "/api/adaptive/model-registry",
+    "/api/adaptive/queue",
+    "/api/adaptive/summary",
+    "/api/adaptive/training-history",
+    "/api/custom-models/summary",
+    "/api/datasets/formats",
+    "/api/discovery/clusters/audio",
+    "/api/discovery/clusters/image",
+    "/api/evaluation/summary",
+    "/api/fusion/capabilities",
+    "/api/ghost/audit-cases",
+    "/api/ghost/audit-plan",
+    "/api/ghost/dashboard",
+    "/api/ghost/occupancy",
+    "/api/ghost/regional-trends",
+    "/api/ghost/species-trends",
+    "/api/ghost/trends",
+    "/api/models/metrics",
+    "/api/synthetic/types"
+  ],
+  "live_inference": [
+    "V1 image/audio",
+    "V2 candidate image/audio",
+    "fusion",
+    "explanation"
+  ],
+  "limitations": [
+    "No persistent upload or training storage",
+    "Dataset modification, synthetic generation and adaptive writes are local only",
+    "Ecological reference coordinates are not bundled",
+    "4 MB total request body limit",
+    "V2 remains experimental; V3 not promoted"
+  ],
+  "cloud_image_runtime": "ONNX MobileNetV3 via OpenCV DNN (same pretrained weights)",
+  "onnx_local_equivalence_checks": 11,
+  "onnx_max_normalized_embedding_error": 2.16066837310791e-06
+}

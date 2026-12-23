@@ -1,7 +1,8 @@
 {
   "functions": {
     "app.py": {
-      "maxDuration": 300
+      "maxDuration": 300,
+      "excludeFiles": "{**/tests/**,**/test/**,**/testdata/**,**/test_data/**,**/__pycache__/**,**/*.pyc,**/*.h,**/*.hpp,**/*.a,**/include/**,**/cv2/data/**,**/sklearn/datasets/images/**,**/skimage/data/**}"
     }
   }
 }
